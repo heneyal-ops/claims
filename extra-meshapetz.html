@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שאלון ביטוח אקסטרא למשפץ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, professional insurance-agency questionnaire, one column
+   IDEA: a printed broker's request form, with ruled fields and section numbers
+   PICTURE: the form itself, under a navy header band with Eyal's mark
+   COLOUR and TYPE: navy #14284b dominant, white panels, gold #c9a227 accent; Assistant
+   LAYOUT: header band, single 760px column of sections, sticky action bar at bottom */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f6,#0d1626);--panel:light-dark(#fff,#15223a);--ink:light-dark(#14213a,#e9eef7);
+--mute:light-dark(#5b6880,#9fb0cb);--line:light-dark(#d6dce7,#2a3a57);--navy:#14284b;--gold:#c9a227;
+--field:light-dark(#f8f9fc,#0f1a2e);--focus:light-dark(#14284b,#e2c25a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Assistant,Arial,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:28px max(5vw,16px) 64px}
+.hwrap{max-width:760px;margin:auto;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.brand b{display:block;font-size:22px;font-weight:800;line-height:1}
+.brand small{color:var(--gold);font-size:14px;font-weight:600}
+header h1{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:22px 0 6px;text-wrap:balance;max-width:760px}
+header p{margin:0;color:#c9d3e6;max-width:62ch}
+.hmeta{font-size:14px;color:#c9d3e6}
+main{max-width:760px;margin:-40px auto 0;padding:0 max(3vw,12px) 120px}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px clamp(16px,4vw,28px);margin-bottom:14px}
+.sec h2{display:flex;gap:10px;align-items:baseline;font-size:20px;margin:0 0 14px}
+.sec h2 span{color:var(--gold);font-size:16px;font-weight:800}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 16px;margin-bottom:14px}
+.row:last-child{margin-bottom:0}
+label.f{display:block;font-weight:600;font-size:15px}
+label.f em{font-style:normal;color:var(--mute);font-weight:400;font-size:13px}
+input[type=text],input[type=tel],input[type=email],input[type=date],input[type=number],textarea,select{
+ display:block;width:100%;margin-top:5px;font:inherit;font-size:16px;color:var(--ink);background:var(--field);
+ border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-height:44px}
+textarea{min-height:88px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--focus);outline-offset:1px}
+.q{font-weight:600;font-size:15px;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0}
+.chips span{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--field);cursor:pointer;font-weight:600}
+.chips input:checked+span{background:var(--navy);color:#fff;border-color:var(--navy)}
+:root[data-theme=dark] .chips input:checked+span{background:var(--gold);color:#14213a;border-color:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chips input:checked+span{background:var(--gold);color:#14213a;border-color:var(--gold)}}
+.chips input:focus-visible+span{outline:2px solid var(--focus);outline-offset:2px}
+.sub{margin-top:10px}.hide{display:none}
+.cov{width:100%;border-collapse:collapse}
+.cov td{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+.cov td:first-child{padding-inline-end:12px;font-size:15px}
+.cov td:last-child{width:170px}
+.cov input{margin:0;text-align:left;direction:ltr}
+.cov tr.grp td{padding-top:16px;font-weight:700;color:var(--mute);font-size:14px;border-bottom:0}
+.note{font-size:14px;color:var(--mute);margin:4px 0 12px}
+.bar{position:fixed;inset:auto 0 0 0;background:var(--panel);border-top:1px solid var(--line);padding:10px max(3vw,12px);z-index:5}
+.bwrap{max-width:760px;margin:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;font-size:16px;min-height:46px;padding:0 20px;border-radius:10px;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn.p{background:var(--navy);color:#fff}
+.btn.w{background:#1f9d55;color:#fff}
+.btn.g{background:transparent;color:var(--mute);border:1px solid var(--line)}
+.btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn[disabled]{opacity:.6;cursor:wait}
+#msg{font-size:14px;color:var(--mute);flex:1 1 200px}
+#msg.err{color:#c0392b;font-weight:700}
+.req{color:#c0392b}
+.ql{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.ql:last-child{border-bottom:0}
+.ql .q{margin:0;flex:1 1 260px}
+.ql .chips span{min-height:38px;padding:0 18px}
+.missing{outline:2px solid #c0392b;outline-offset:3px;border-radius:10px}
+#sheet td.a{width:16%;text-align:center;font-weight:700}
+#sheet td{padding:2px 8px;font-size:12px;line-height:1.35}#sheet h3{font-size:13px}#sheet .blk{margin-bottom:9px}#sheet .sh{margin-bottom:10px}
+@media(max-width:600px){.cov td:last-child{width:130px}.bwrap .btn{flex:1 1 auto;justify-content:center}}
+/* PDF sheet — always light */
+#sheetwrap{position:fixed;top:0;left:-10000px}
+#sheet{width:794px;background:#fff;color:#14213a;font:13px/1.45 Assistant,Arial,sans-serif;direction:rtl;padding:34px 40px}
+#sheet .sh{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #14284b;padding-bottom:12px;margin-bottom:14px}
+#sheet h1{font-size:22px;margin:0;color:#14284b}
+#sheet .d{color:#5b6880;font-size:12px}
+#sheet .blk{margin-bottom:12px;page-break-inside:avoid}
+#sheet h3{font-size:14px;margin:0 0 4px;color:#14284b;border-bottom:1px solid #c9a227;padding-bottom:2px}
+#sheet table{width:100%;border-collapse:collapse}
+#sheet td{border:1px solid #d6dce7;padding:5px 8px;vertical-align:top;white-space:pre-wrap}
+#sheet td.k{width:36%;background:#f3f5f9;font-weight:700}
+#sheet td.n{direction:ltr;text-align:left;width:30%}
+@media print{@page{size:A4;margin:12mm}body{background:#fff}body>*:not(#sheetwrap){display:none!important}#sheetwrap{position:static}#sheet{width:auto;padding:0}}
+#sheet .foot{margin-top:14px;font-size:11px;color:#5b6880;text-align:center}
+</style>
+</head>
+<body>
+<header>
+ <div class="hwrap">
+  <div class="brand">
+   <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 12.5A18 18 0 1 0 41 23" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="39.5" cy="7.5" r="4.2" fill="#c9a227"/></svg>
+   <div><b>אייל חן</b><small>תהיה בטוח</small></div>
+  </div>
+  <div class="hmeta">סוכן ביטוח · 050-646-1614</div>
+ </div>
+ <div class="hwrap" style="display:block">
+  <h1>שאלון לקבלת הצעת מחיר – ביטוח אקסטרא למשפץ</h1>
+  <p>מלאו את הפרטים הידועים לכם, ובסוף לחצו "שמירה כ-PDF", בחרו בחלון שנפתח "שמירה כ-PDF" ושלחו לי את הקובץ. שדות המסומנים ב-* הם חובה, את השאר אפשר להשאיר ריקים אם לא ידוע. השאלון אינו מחליף את טופס הצעת הביטוח.</p>
+ </div>
+</header>
+
+<main>
+<form id="frm" autocomplete="on">
+<section class="sec"><h2><span>1</span>פרטי המבוטח</h2>
+ <div class="row">
+  <label class="f">שם המבוטח / שם העסק<input type="text" id="name"></label>
+  <label class="f">ת.ז. / ח.פ.<input type="text" id="idno" inputmode="numeric"></label>
+ </div>
+ <div class="row">
+  <label class="f">טלפון<input type="tel" id="phone"></label>
+  <label class="f">דוא"ל <em>(רשות)</em><input type="email" id="email"></label>
+ </div>
+ <label class="f">כתובת אתר העבודה<input type="text" id="addr" placeholder="רחוב, מספר, עיר"></label>
+ <div class="row" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+  <label class="f">גודל הנכס (מ"ר)<input type="number" id="sqm" min="0" inputmode="numeric"></label>
+  <label class="f">קומה<input type="number" id="floor" inputmode="numeric"></label>
+  <label class="f">מתוך כמה קומות<input type="number" id="floors" min="0" inputmode="numeric"></label>
+ </div>
+</section>
+
+<section class="sec"><h2><span>2</span>מהות העבודה ותקופת הביטוח</h2>
+ <label class="f">מהות העבודה <span class="req">*</span><select id="work">
+  <option value="">בחרו מהרשימה…</option>
+  <option>בנית בית פרטי</option>
+  <option>שיפוץ פנימי וחיצוני של בית פרטי</option>
+  <option>שיפוץ פנימי בלבד של דירה</option>
+  <option>שיפוץ פנימי בלבד של חנות/משרד</option>
+  <option>שיפוץ פנימי חלל במבנה שאינו מגורים</option>
+  <option>חרבות ברזל-EXTRA</option>
+ </select></label>
+ <div class="row" style="margin-top:14px">
+  <label class="f">תקופת ביטוח – מתאריך <span class="req">*</span><input type="date" id="from"></label>
+  <label class="f">עד תאריך<input type="date" id="to"></label>
+ </div>
+</section>
+
+<section class="sec"><h2><span>3</span>פרטי המבנה והעבודה</h2>
+ <div id="qa"></div>
+</section>
+
+<section class="sec"><h2><span>4</span>האם בפרויקט זה מתבצעות עבודות מהסוג המתואר להלן?</h2>
+ <div id="qb"></div>
+</section>
+
+<section class="sec"><h2><span>5</span>פרק א׳ – קבלנים (חובה)</h2>
+ <label class="f" style="max-width:320px">סכום ביטוח הפרויקט (₪) <span class="req">*</span><input type="text" id="sum" inputmode="decimal" style="direction:ltr;text-align:left"></label>
+</section>
+
+<section class="sec"><h2><span>6</span>הרחבות אופציונליות</h2>
+ <label class="f" style="max-width:320px">הרחבת גבול אחריות רכוש סמוך / עליו עובדים (₪) <em>(רשות)</em><input type="text" id="adj" inputmode="decimal" style="direction:ltr;text-align:left"></label>
+ <div id="qc" style="margin-top:8px"></div>
+</section>
+
+<section class="sec"><h2><span>7</span>הערות</h2>
+ <label class="f">הערות נוספות<textarea id="notes"></textarea></label>
+</section>
+</form>
+</main>
+
+<div class="bar"><div class="bwrap">
+ <button class="btn p" id="dl" type="button">שמירה כ-PDF</button>
+ <a class="btn w" id="wa" href="https://wa.me/972506461614" target="_blank" rel="noopener">שליחה לאייל בוואטסאפ</a>
+ <button class="btn g" id="clr" type="button">ניקוי</button>
+ <span id="msg">הנתונים נשמרים אצלכם בדפדפן עד השמירה.</span>
+</div></div>
+
+<div id="sheetwrap" aria-hidden="true"><div id="sheet"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const QA=[['age','האם גיל המבנה מעל 49 שנים?'],['started','האם העבודה החלה?'],['license','האם סיווג רשיון הקבלן מתאים לסוג העבודות?']];
+const QB=[['b1','בניה ו/או חפירה של בריכת שחיה'],['b2','הסרה של קירות תמך, עמודי תמך ותקרות'],['b3','פעילות ביסודות מבנים'],['b4','חפירת מרתפים במבנים קיימים'],['b5','תוספת בניה מעל קומה קיימת'],['b6','תמ"א 38 או חיזוק מבנים מכל סוג שהוא'],['b7','שיפוץ ו/או בנייה בבניין לשימור'],['b8','הקמת בית/בניין הבנוי בלוקים בטון'],['b9','בניית גג, עמודי תמך'],['b10','שיפוץ בתים משותפים'],['b11','פוליסות הצהרתיות פתוחות'],['weld','האם מתבצעות עבודות ריתוך או חיתוך מתכות?'],['ext','האם מתבצע שיפוץ חיצוני?']];
+const QC=[['theft','הרחבה לפריצה / גניבה (למעט רכוש של קבלני משנה)'],['pisga','הכפפה לפוליסת פסגה'],['nii','הרחבה בגין תביעות שיבוב של המל"ל']];
+const ql=([k,l])=>`<div class="ql" id="w_${k}"><div class="q">${l}</div><div class="chips">${['כן','לא'].map(o=>`<label><input type="radio" name="${k}" value="${o}"><span>${o}</span></label>`).join('')}</div></div>`;
+$('qa').innerHTML=QA.map(ql).join('');$('qb').innerHTML=QB.map(ql).join('');$('qc').innerHTML=QC.map(ql).join('');
+const radio=n=>(document.querySelector(`input[name="${n}"]:checked`)||{}).value||'';
+const fmt=v=>{const d=String(v).replace(/[^\d.]/g,'');if(!d)return v;const [a,b]=d.split('.');return Number(a).toLocaleString('en-US')+(b!==undefined?'.'+b:'')};
+['sum','adj'].forEach(id=>$(id).addEventListener('blur',()=>{if($(id).value.trim())$(id).value=fmt($(id).value)}));
+const KEY='eyal-extra-meshapetz-form';
+const fields=()=>[...document.querySelectorAll('#frm input,#frm textarea,#frm select')];
+const save=()=>{try{const o={};fields().forEach(e=>{if(e.type==='radio'){if(e.checked)o['r_'+e.name]=e.value}else if(e.id)o[e.id]=e.value});localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
+const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');fields().forEach(e=>{if(e.type==='radio'){e.checked=o['r_'+e.name]===e.value}else if(e.id&&o[e.id]!=null)e.value=o[e.id]})}catch(e){}};
+load();
+const v=id=>$(id).value.trim();
+$('frm').addEventListener('input',save);
+$('frm').addEventListener('change',e=>{save();const w=e.target.closest('.missing');if(w)w.classList.remove('missing')});
+$('clr').onclick=()=>{if($('clr').dataset.sure){$('frm').reset();try{localStorage.removeItem(KEY)}catch(e){}$('clr').textContent='ניקוי';delete $('clr').dataset.sure;$('msg').className='';$('msg').textContent='הטופס נוקה.'}else{$('clr').dataset.sure=1;$('clr').textContent='לנקות הכול? לחצו שוב';setTimeout(()=>{delete $('clr').dataset.sure;$('clr').textContent='ניקוי'},4000)}};
+
+const dt=s=>s?s.split('-').reverse().join('/'):'';
+const tbl=rows=>{rows=rows.filter(r=>r[1]);return rows.length?`<table>${rows.map(([k,x])=>`<tr><td class="k">${esc(k)}</td><td>${esc(x)}</td></tr>`).join('')}</table>`:'<table><tr><td>לא מולא</td></tr></table>'};
+const yn=list=>`<table>${list.map(([k,l])=>`<tr><td>${esc(l)}</td><td class="a">${radio(k)||'—'}</td></tr>`).join('')}</table>`;
+const blk=(t,h)=>`<div class="blk"><h3>${t}</h3>${h}</div>`;
+function buildSheet(){
+ const today=new Date().toLocaleDateString('he-IL');
+ $('sheet').innerHTML=`<div class="sh"><div><h1>בקשה לקבלת הצעת מחיר – ביטוח אקסטרא למשפץ</h1><div class="d">מולא ע"י הלקוח · ${today} · השאלון אינו מחליף את טופס הצעת הביטוח</div></div>
+ <div style="display:flex;align-items:center;gap:8px"><svg width="36" height="36" viewBox="0 0 46 46"><path d="M38 12.5A18 18 0 1 0 41 23" fill="none" stroke="#14284b" stroke-width="5" stroke-linecap="round"/><circle cx="39.5" cy="7.5" r="4.2" fill="#c9a227"/></svg><div><b style="font-size:17px;color:#14284b">אייל חן</b><div style="color:#c9a227;font-size:11px;font-weight:700">תהיה בטוח</div></div></div></div>`+
+ blk('פרטי המבוטח ותקופת הביטוח',tbl([['שם המבוטח',v('name')],['ת.ז. / ח.פ.',v('idno')],['טלפון',v('phone')],['דוא"ל',v('email')],['כתובת אתר העבודה',v('addr')],['גודל הנכס',v('sqm')?v('sqm')+' מ"ר':''],['קומה',v('floor')?v('floor')+(v('floors')?' מתוך '+v('floors'):''):(v('floors')?'מתוך '+v('floors'):'')],['מהות העבודה',v('work')],['תקופת ביטוח',`מתאריך ${dt(v('from'))||'—'} עד תאריך ${dt(v('to'))||'—'}`]]))+
+ blk('פרטי המבנה והעבודה',yn(QA))+
+ blk('עבודות המתבצעות בפרויקט',yn(QB))+
+ blk('פרק א׳ – קבלנים והרחבות אופציונליות',tbl([['סכום ביטוח הפרויקט',v('sum')?v('sum')+' ₪':''],['הרחבת גבול אחריות רכוש סמוך / עליו עובדים',v('adj')?v('adj')+' ₪':'']])+yn(QC))+
+ (v('notes')?blk('הערות',tbl([['הערות',v('notes')]])):'')+
+ `<div class="foot">אייל חן – סוכן ביטוח · 050-646-1614</div>`;
+}
+const fname=()=>'ביטוח אקסטרא למשפץ'+(v('name')?' - '+v('name').replace(/[\\/:*?"<>|]/g,''):'');
+$('dl').onclick=()=>{
+ document.querySelectorAll('.missing').forEach(e=>e.classList.remove('missing'));
+ const miss=[['work','מהות העבודה'],['from','תאריך תחילת הביטוח'],['sum','סכום ביטוח הפרויקט']].filter(([id])=>!v(id));
+ if(miss.length){miss.forEach(([id])=>$(id).classList.add('missing'));$(miss[0][0]).focus();$('msg').className='err';$('msg').textContent='חסר: '+miss.map(m=>m[1]).join(', ');return}
+ $('msg').className='';
+ buildSheet();
+ const t=document.title;document.title=fname();
+ window.print();
+ setTimeout(()=>{document.title=t},1000);
+ $('msg').textContent='בחלון שנפתח בחרו "שמירה כ-PDF" (Save as PDF) ושמרו. אחר כך שלחו את הקובץ לאייל בוואטסאפ.';
+};
+$('wa').addEventListener('click',()=>{
+ const t=`שלום אייל, מילאתי את שאלון ביטוח אקסטרא למשפץ${v('name')?' ('+v('name')+')':''}. מצרף/ת את קובץ ה-PDF.`;
+ $('wa').href='https://wa.me/972506461614?text='+encodeURIComponent(t);
+});
+}
+</script>
+</body>
+</html>
