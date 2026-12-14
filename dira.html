@@ -37,6 +37,9 @@
   input[type=text],input[type=tel],input[type=email],input[type=number],input[type=date],select,textarea{
     width:100%;padding:9px 10px;border:1px solid #c8d0de;border-radius:8px;font-size:15px;font-family:inherit;background:#fff}
   textarea{min-height:70px;resize:vertical}
+  input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:42px;text-align:right}
+  input[type=date]::-webkit-date-and-time-value{text-align:right}
+  .grid>div{min-width:0}
   input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
   .invalid{border-color:var(--err)!important;background:#fff6f5!important}
   .hint{font-size:12.5px;color:var(--muted);margin-top:3px}
