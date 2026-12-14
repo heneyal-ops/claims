@@ -13,12 +13,18 @@
   body{margin:0;background:var(--bg);font-family:"Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;color:var(--text);line-height:1.5}
   .wrap{max-width:820px;margin:0 auto;padding:16px}
   header{background:var(--navy);color:#fff;border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:14px;margin-bottom:16px}
-  header .logo{display:flex;align-items:center;gap:10px}
+  header .logo{display:flex;align-items:center;gap:10px;flex-shrink:0;white-space:nowrap}
+  header .logo svg{flex-shrink:0}
   header .logo .name{font-size:22px;font-weight:700;line-height:1.1}
   header .logo .tag{font-size:13px;color:var(--gold);letter-spacing:.5px}
   header .title{margin-inline-start:auto;text-align:left}
   header .title h1{margin:0;font-size:20px}
   header .title div{font-size:13px;opacity:.85}
+  @media (max-width:560px){
+    header{flex-direction:column;align-items:flex-start;gap:12px;padding:16px}
+    header .title{margin-inline-start:0;text-align:right;width:100%;border-top:1px solid rgba(255,255,255,.18);padding-top:10px}
+    header .title h1{font-size:19px}
+  }
   .intro{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:15px}
   .intro b{color:var(--navy)}
   section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
