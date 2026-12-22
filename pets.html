@@ -37,6 +37,9 @@
   .sub{margin-bottom:18px;padding:14px;background:#f5f7fb;border-radius:10px}
   .hint{font-size:14px;color:var(--muted);margin:6px 0 0}
   legend+.hint{margin:0 0 8px}
+  #list{max-height:236px;overflow-y:auto;border:1px solid #b9c3d4;border-radius:8px;margin-top:4px;background:#fff}
+  #list button{display:block;width:100%;min-height:44px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:right;cursor:pointer}
+  #list button:is(:hover,:focus-visible){background:#e9eef9;outline:0}
   .note{background:#fdf6e0;border-radius:8px;padding:10px 12px;margin-top:10px;font-size:15px}
   .msg{color:var(--err);font-size:14px;margin:6px 0 0}.msg:empty{display:none}
   .bad :is(input,select,textarea):not([type=radio]):not([type=checkbox]),.bad .pick label,.bad .checks label{border-color:var(--err)}
@@ -83,7 +86,7 @@
     <label><input type="radio" id="p1" name="pure" value="גזעי/ת">גזעי/ת</label>
     <label><input type="radio" id="p2" name="pure" value="מעורב/ת">מעורב/ת</label>
   </div></fieldset>
-  <div class="sub q" data-q="גזע" data-if="pure=גזעי/ת" hidden><label class="f" for="breed">מה הגזע?</label><input id="breed" type="text" autocomplete="off"><p class="hint">כדאי לכתוב את השם המלא, כפי שמופיע בפנקס החיסונים.</p></div>
+  <div class="sub q" data-q="גזע" data-if="pure=גזעי/ת" hidden><label class="f" for="breed">מה הגזע?</label><input id="breed" type="text" autocomplete="off"><div id="list" hidden></div><p class="hint" id="bh"></p></div>
   <fieldset class="q" data-q="תאריך לידה"><legend>מתי נולד/ה?</legend><div class="row">
     <select id="mon" aria-label="חודש לידה"><option value="">חודש</option></select>
     <select id="yr" aria-label="שנת לידה"><option value="">שנה</option></select>
@@ -137,7 +140,20 @@ const p2=n=>String(n).padStart(2,'0'), now=new Date(), Y=now.getFullYear(), toda
 for(let m=1;m<=12;m++)$('mon').add(new Option(p2(m),p2(m)));
 for(let y=Y;y>=Y-25;y--)$('yr').add(new Option(y,y));
 $('start').min=today;
-function refresh(){document.querySelectorAll('[data-if]').forEach(b=>{const [n,v]=b.dataset.if.split('=');b.hidden=!val(n).includes(v)})}
+function refresh(){document.querySelectorAll('[data-if]').forEach(b=>{const [n,v]=b.dataset.if.split('=');b.hidden=!val(n).includes(v)});hint()}
+// רשימת גזעי הכלבים של הפניקס. להוספת גזע: להוסיף | ואת השם
+const DOGS=`אזוואק|איביזן האונד|אייריש וולפהאונד|אייריש טרייר|אירדייל טרייר|אלסקן מלמוט|אלקהאונד|אמסטף|אמריקן פיטבול טרייר|אפגני|אפנפינצ'ר|אקיטה אינו|באסט|בדלינגטון טרייר|בוביה דה פלאנדר|בול טרייר|בול מסטיף|בולדוג אנגלי|בולדוג צרפתי|בולונז|בוסטון טרייר|בוסרון רועי צרפתי קצוץ שיער|בוקסר|בורדר טרייר|בורדר קולי|בורזוי|ביגל|בירדד קולי|בישון הוואנז|בישון פריזה|בסנג'י|ברנר זננהונד|ג'ק ראסל טרייר|גולדן רטריבר|גלגו ספרדי / גרייהאונד ספרדי|גרייהאונד|גרייהאונד איטלקי|גריפון בריסלי|דוברמן|דוברמן פינצ'ר|דוג דה בורדו|דוגו ארגנטינו|דירהאונד סקוטי|דלמטי|דנדי דינמונט טרייר|דני ענק|דקל (תחש)|האסקי סיבירי|ווסט היילנד וייט טרייר|ויימרנר|ויסלה|ויפט|ולש טרייר|ולש קורגי פמברוק|ולש קורגי קרדיגן|טאזי / טאיגן|טוסה אינו|טיבט ספנייל|טרייר טיבטי|טרייר רוסי שחור|יורקשייר טרייר|כלב בקר אוסטרלי|כלב דם|כלב הרים פירנאי|כלב יפני גדול|כלב צאן אנגלי עתיק|כלב רוח פולני|כלב רועים אוסטרלי|כלב רועים בלגי|כלב רועים גרמני|כלב רועים דרום רוסי|כלב רועים פולני (טאטרא)|כלב רועים פולני (פון)|כלב רועים קווקזי|כלב רועים שלטי|כנעני|לברדור רטריבר|לבשן (כלב אריה קטן)|להאסה אפסו|לייקלנד טרייר|לנדסיר|מלטזי|מסטינו נפוליטנו|מסטיף|מסטיף טיבטי|מסטיף ספרדי|מקסיקני קרח|מרמנו|נורפולק טרייר|ניופאונדלנד|סאלוקי|סופט קואטיד וויטן טרייר|סטפורדשייר בול טרייר|סטר אירי|סטר אנגלי|סיליהם טרייר|סיני מצויץ|סלוגי|סמויד|סן ברנרד`.split('|');
+const norm=t=>t.replace(/['\u05f3\u2019`"\u05f4]/g,'').replace(/[\s-]+/g,' ').trim(), isDog=()=>val('kind')[0]==='כלב', known=()=>DOGS.find(d=>norm(d)===norm(T('breed')));
+function hint(){$('bh').textContent=isDog()?'מקלידים כמה אותיות ובוחרים מהרשימה. הגזע לא מופיע? אפשר לכתוב אותו.':'כדאי לכתוב את השם המלא, כפי שמופיע בפנקס החיסונים.'}
+function suggest(){
+ const q=norm(T('breed')), hit=isDog()&&!known()?DOGS.filter(d=>norm(d).includes(q)):[];
+ $('list').replaceChildren(...hit.map(d=>{const b=document.createElement('button');b.type='button';b.textContent=d;b.onclick=()=>{$('breed').value=d;$('breed').dispatchEvent(new Event('input',{bubbles:true}));$('list').hidden=true};return b}));
+ $('list').scrollTop=0;$('list').hidden=!hit.length}
+$('breed').addEventListener('focus',suggest);$('breed').addEventListener('input',suggest);
+$('breed').addEventListener('keydown',e=>{if(e.key==='Escape')$('list').hidden=true;if(e.key==='ArrowDown'&&!$('list').hidden){e.preventDefault();$('list').firstChild.focus()}});
+$('list').addEventListener('keydown',e=>{const n=e.key==='ArrowDown'?document.activeElement.nextSibling:e.key==='ArrowUp'?document.activeElement.previousSibling||$('breed'):0;if(n){e.preventDefault();n.focus()}});
+$('list').addEventListener('mousedown',e=>e.preventDefault());
+$('breed').parentNode.addEventListener('focusout',e=>{if(!e.currentTarget.contains(e.relatedTarget))$('list').hidden=true});
 const shown=e=>!e.closest('[hidden]');
 function validId(s){if(!/^\d{9}$/.test(s))return false;let t=0;[...s].forEach((c,i)=>{const n=c*(i%2+1);t+=n>9?n-9:n});return t>0&&t%10===0}
 const digits=s=>s.replace(/\D/g,''), T=i=>$(i).value.trim(), need=(i,m)=>T(i)?'':m, one=(n,m)=>val(n).length?'':m;
@@ -163,7 +179,7 @@ qs.forEach(q=>{const m=document.createElement('p');m.className='msg';q.append(m)
 function check(q){const m=shown(q)?rules[q.dataset.q]():'';q.lastChild.textContent=m;q.classList.toggle('bad',!!m);return !m}
 function text(){
  const d=T('start').split('-').reverse().join('/'), L=['*שאלון ביטוח חיית מחמד – הפניקס*','','*חיית המחמד*',`שם: ${T('pet')}`,`סוג: ${val('kind')}`,`מין: ${val('sex')}`,`גזעי/ת או מעורב/ת: ${val('pure')}`];
- if(shown($('breed')))L.push(`גזע: ${T('breed')}`);
+ if(shown($('breed')))L.push(`גזע: ${isDog()?known()||T('breed')+' (לא מהרשימה)':T('breed')}`);
  L.push(`חודש ושנת לידה: ${T('mon')}/${T('yr')}`,`מספר שבב: ${T('chip').replace(/[\s-]/g,'')}`,`בריא/ה: ${val('well')}`);
  if(shown($('y1')))L.push('תסמינים:',...val('sym').map(s=>`- ${s}`));
  if(shown($('other')))L.push(`פירוט: ${T('other')}`);
