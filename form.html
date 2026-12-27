@@ -69,7 +69,8 @@ input[readonly]{background:#f1f4f8;color:#44505c}
 
   <div class="card">
     <h2>פרטי הנהג בזמן האירוע</h2>
-    <label class="chk"><input type="checkbox" id="drvSelf" checked> אני (המבוטח) נהגתי ברכב</label>
+    <p class="note" style="margin:0 0 10px">נא למלא את פרטי מי שנהג ברכב בפועל.</p>
+    <label class="chk"><input type="checkbox" id="drvSelf" autocomplete="off"> <span>סמנו רק אם מי שנהג הוא המבוטח עצמו<span id="drvSelfName"></span></span></label>
     <div class="grid">
       <div class="drvx"><label class="l">שם פרטי <b>*</b></label><input id="drvFirst"></div>
       <div class="drvx"><label class="l">שם משפחה <b>*</b></label><input id="drvLast"></div>
@@ -79,7 +80,7 @@ input[readonly]{background:#f1f4f8;color:#44505c}
       <div class="drvx"><label class="l">יישוב</label><input id="drvCity"></div>
       <div class="drvx only-migdal"><label class="l">דוא"ל</label><input id="drvEmail" class="ltr" type="email"></div>
       <div class="drvx"><label class="l">הקשר / קרבה למבוטח</label><input id="drvRelation" placeholder="למשל: בן, בת זוג, עובד"></div>
-      <div class="drvx full only-phoenix"><label class="l">האם הנהג נהג ברשות המבוטח?</label><div class="seg" data-k="drvPermission" data-v="yes"><button data-o="yes">כן</button><button data-o="no">לא</button></div></div>
+      <div class="drvx full only-phoenix"><label class="l">האם הנהג נהג ברשות המבוטח? <b>*</b></label><div class="seg" data-k="drvPermission"><button data-o="yes">כן</button><button data-o="no">לא</button></div></div>
       <div class="drvx full only-migdal"><label class="l">מין הנהג</label><div class="seg" data-k="drvGender"><button data-o="m">זכר</button><button data-o="f">נקבה</button></div></div>
       <div><label class="l">תאריך לידה של הנהג</label><input id="drvBirth" type="date"></div>
       <div><label class="l">מס' רישיון נהיגה</label><input id="drvLicense" class="ltr" inputmode="numeric"></div>
@@ -701,6 +702,7 @@ function init(){
   const drv=()=>{ document.querySelectorAll('.drvx').forEach(x=>x.classList.toggle('hidden',$('drvSelf').checked));
     if(HC()) $('ownerSigWrap').classList.toggle('hidden',$('drvSelf').checked); };
   if(HC()) $('sig2Label').innerHTML='חתימת הנהג <b>*</b>';
+  $('drvSelfName').textContent=` (${A.fullName})`; $('drvSelf').checked=false;
   $('drvSelf').onchange=drv; drv();
   $('description').oninput=()=>{ const n=$('description').value.length; $('descCount').textContent=n>(MG()?260:HC()?420:450)?'הטקסט ארוך – בטופס הוא יודפס בכתב קטן יותר':''; };
   if(MG()){
@@ -831,6 +833,7 @@ function collect(){
 function validate(c){
   const e=[];
   if(!c.drvFirst) e.push('שם הנהג');
+  if(!$('drvSelf').checked){ if(!c.drvLast) e.push('שם משפחה של הנהג'); if(A.company==='phoenix'&&!c.drvPermission) e.push('האם הנהג נהג ברשות המבוטח'); }
   if(!c.evDate) e.push('תאריך המקרה');
   if(!c.evPlace) e.push('מקום האירוע');
   if(!c.description) e.push('תיאור המקרה');
